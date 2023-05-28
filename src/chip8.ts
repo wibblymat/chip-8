@@ -14,13 +14,19 @@ export default class Chip8 {
 
   private mem: Uint8Array;
 
-  constructor() {
+  constructor(rom?: Uint8Array) {
     this.pc = 0x200;
     this.stack = [];
     this.v = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     this.I = 0;
 
     this.mem = new Uint8Array(4096);
+
+    if (rom) {
+      for (let i = 0; i < rom.byteLength; i++) {
+        this.mem[0x200 + i] = rom[i];
+      }
+    }
   }
 
   tick(): TickInfo {

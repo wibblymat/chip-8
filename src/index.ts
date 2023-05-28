@@ -27,14 +27,23 @@ function initUI() {
     debug,
   };
 }
+
+async function loadROM(path: string) {
+  const response = await fetch(path);
+  const buffer = await response.arrayBuffer();
+  return buffer;
+}
+
 const ui = initUI();
 let chip8 = new Chip8();
 
-ui.load?.addEventListener('click', () => {
+ui.load?.addEventListener('click', async () => {
   const romName = ui.rom.value;
   if (romName) {
-    ui.debug.textContent += `Load ${romName}\n`;
-    chip8 = new Chip8();
+    ui.debug.textContent += `Loading ${romName}... `;
+    const romBuffer = await loadROM(`roms/${romName}`);
+    ui.debug.textContent += `Loaded!\n`;
+    chip8 = new Chip8(new Uint8Array(romBuffer));
   }
 });
 
