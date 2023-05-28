@@ -44,6 +44,10 @@ export default class Chip8 {
     if (instruction === 0x00E0) {
       // Clear display
       notes.push('Display not implemented. Clearing display');
+    } else if ((instruction & 0x6000) === 0x6000) {
+      const x = (instruction & 0x0F00) >> 16;
+      const v = (instruction & 0xFF);
+      this.v[x] = v;
     } else {
       notes.push(`Unimplemented instruction!`);
     }
