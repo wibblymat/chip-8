@@ -50,4 +50,7 @@ ui.load?.addEventListener('click', async () => {
 ui.step?.addEventListener('click', () => {
   const debug = chip8.tick();
   ui.debug.textContent += `#${debug.counter} ${hex(debug.pc)}: ${hex(debug.instruction)}\n`;
+  for (const note of debug.notes) {
+    ui.debug.textContent += `  ${note}\n`;
+  }
 });

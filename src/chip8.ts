@@ -2,6 +2,7 @@ interface TickInfo {
   pc: number;
   instruction: number;
   counter: number;
+  notes: string[];
 }
 
 export default class Chip8 {
@@ -36,11 +37,22 @@ export default class Chip8 {
     let instruction = (this.mem[this.pc]) << 8 | (this.mem[this.pc + 1]);
 
     this.counter++;
+    this.pc += 2;
+
+    const notes: string[] = [];
+
+    if (instruction === 0x00E0) {
+      // Clear display
+      notes.push('Display not implemented. Clearing display');
+    } else {
+      notes.push(`Unimplemented instruction!`);
+    }
 
     const debug: TickInfo = {
       pc: this.pc,
       instruction,
       counter: this.counter,
+      notes,
     }
     return debug;
   }
