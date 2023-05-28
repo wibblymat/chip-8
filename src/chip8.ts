@@ -166,16 +166,27 @@ export default class Chip8 {
         this.display[(y * 8) + (rightX >> 3)] ^= rightBits;
       }
       // TODO: Collision detection
-    } else if (a === 0xF && nn === 0x65) {
-      for (let i = 0; i < 16; i++) {
-        this.v[i] = this.mem[this.I + i];
-      }
-      notes.push(`Loaded registers from memory`);
+    } else if (a === 0xF && nn === 0x33) {
+      let v = this.v[b];
+      const ones = v % 10;
+      v = (v - ones) / 10;
+      const tens = v % 10;
+      v = (v - tens) / 10;
+      const hundreds = v % 10;
+      this.mem[this.I] = hundreds;
+      this.mem[this.I + 1] = tens;
+      this.mem[this.I + 2] = ones;
+      notes.push(`Saving BCD of ${this.v[b]} as ${hundreds} ${tens} ${ones}`);
     } else if (a === 0xF && nn === 0x55) {
       for (let i = 0; i < 16; i++) {
         this.mem[this.I + i] = this.v[i];
       }
       notes.push(`Saved registers to memory`);
+    } else if (a === 0xF && nn === 0x65) {
+      for (let i = 0; i < 16; i++) {
+        this.v[i] = this.mem[this.I + i];
+      }
+      notes.push(`Loaded registers from memory`);
     } else {
       notes.push(`Unimplemented instruction!`);
       debug.fault = true;
