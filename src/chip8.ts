@@ -152,18 +152,20 @@ export default class Chip8 {
     } else if (a === 0xD) {
       const x = this.v[b] & 0xFF;
       const shift = (x % 8);
-      const leftX = x % 64;
-      const rightX = (x + 8) % 64;
+      const leftX = (x >> 3) % 8;
+      const rightX = ((x >> 3) + 1) % 8;
       const initialY = this.v[c] & 0xFF;
       for (let row = 0; row < n; row++) {
         const y = initialY + row;
-        if (y > 0x1FF) break;
+        if (y > 0x1F) {
+          break;
+        }
         const bits = this.mem[this.I + row];
         const leftBits = (bits >> shift) & 0xFF;
-        const rightBits = ((bits << 8) >> shift) & 0xFF;
+        const rightBits = (bits << (8 - shift)) & 0xFF;
 
-        this.display[(y * 8) + (leftX >> 3)] ^= leftBits;
-        this.display[(y * 8) + (rightX >> 3)] ^= rightBits;
+        this.display[(y * 8) + leftX] ^= leftBits;
+        this.display[(y * 8) + rightX] ^= rightBits;
       }
       // TODO: Collision detection
     } else if (a === 0xF && nn === 0x1E) {
@@ -180,12 +182,12 @@ export default class Chip8 {
       this.mem[this.I + 2] = ones;
       notes.push(`Saving BCD of ${this.v[b]} as ${hundreds} ${tens} ${ones}`);
     } else if (a === 0xF && nn === 0x55) {
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i <= b; i++) {
         this.mem[this.I + i] = this.v[i];
       }
       notes.push(`Saved registers to memory`);
     } else if (a === 0xF && nn === 0x65) {
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i <= b; i++) {
         this.v[i] = this.mem[this.I + i];
       }
       notes.push(`Loaded registers from memory`);
