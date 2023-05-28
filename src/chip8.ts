@@ -74,6 +74,8 @@ export default class Chip8 {
     } else if (a === 6) {
       this.v[b] = nn;
       notes.push(`  V${b.toString(16)} = ${nn}`);
+    } else if (a === 7) {
+      this.v[b] = (this.v[b] + nn) & 0xFF;
     } else if (a === 0xA) {
       this.I = nnn;
       notes.push(`  I = ${hex(nnn, 3)}`);
