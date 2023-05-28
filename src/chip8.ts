@@ -1,3 +1,4 @@
+import chars from "./chars";
 import { hex } from "./util";
 
 export interface TickInfo {
@@ -21,6 +22,12 @@ export default class Chip8 {
   private mem: Uint8Array;
   private display: Uint8Array;
 
+  private delayStart: number;
+  private soundStart: number;
+
+  private dtInit = 0;
+  private stInit = 0;
+
   constructor(rom?: Uint8Array) {
     this.pc = 0x200;
     this.counter = 0;
@@ -28,8 +35,15 @@ export default class Chip8 {
     this.v = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     this.I = 0;
 
+    this.delayStart = 0;
+    this.soundStart = 0;
+
     this.mem = new Uint8Array(4096);
     this.display = new Uint8Array(8 * 32); // 64 * 32 pixels, but you get 8 pixels per byte
+
+    for (let i = 0; i < chars.length; i++) {
+      this.mem[i] = chars[i];
+    }
 
     if (rom) {
       for (let i = 0; i < rom.length; i++) {
@@ -40,6 +54,28 @@ export default class Chip8 {
 
   get screen() {
     return this.display;
+  }
+
+  get dt() {
+    // Work out delay timer value
+    if (this.dtInit === 0) {
+      // Delay timer not running
+      return 0;
+    }
+    const time = (performance.now() - this.delayStart) / 1000;
+    const ticks = Math.floor(60 * time); // How many ticks have passed since the timer started
+    const value = this.dtInit - ticks;
+
+    if (value <= 0) {
+      this.dtInit = 0;
+      return 0;
+    }
+    return value & 0xFF;
+  }
+
+  set dt(value: number) {
+    this.delayStart = performance.now();
+    this.dtInit = value;
   }
 
   tick(): TickInfo {
@@ -150,12 +186,13 @@ export default class Chip8 {
       this.pc = this.v[0] + nnn;
       notes.push(`  JMP ${hex(this.v[0], 2)}} + ${hex(nnn)}`);
     } else if (a === 0xD) {
+      let collision = false;
       const x = this.v[b] & 0xFF;
       const shift = (x % 8);
       const leftX = (x >> 3) % 8;
       const rightX = ((x >> 3) + 1) % 8;
       const initialY = this.v[c] & 0xFF;
-      for (let row = 0; row < n; row++) {
+      for (let row = 0; row < (n || 32); row++) {
         const y = initialY + row;
         if (y > 0x1F) {
           break;
@@ -164,12 +201,46 @@ export default class Chip8 {
         const leftBits = (bits >> shift) & 0xFF;
         const rightBits = (bits << (8 - shift)) & 0xFF;
 
+        if (!collision) {
+          if (this.display[(y * 8) + leftX] & leftBits) {
+            collision = true;
+          }
+          if (this.display[(y * 8) + rightX] & leftBits) {
+            collision = true;
+          }
+        }
+
         this.display[(y * 8) + leftX] ^= leftBits;
         this.display[(y * 8) + rightX] ^= rightBits;
       }
-      // TODO: Collision detection
+      this.v[15] = collision ? 1 : 0;
+    } else if (a === 0xE && nn === 0x9E) {
+      // TODO: Ex9E - SKP Vx
+      // Skip next instruction if key with the value of Vx is pressed.
+
+      // Checks the keyboard, and if the key corresponding to the value of Vx is currently in the down position, PC is increased by 2.
+    } else if (a === 0xE && nn === 0xA1) {
+      // TODO: Actually read the keyboard
+      this.pc += 2;
+      // ExA1 - SKNP Vx
+      // Skip next instruction if key with the value of Vx is not pressed.
+
+      // Checks the keyboard, and if the key corresponding to the value of Vx is currently in the up position, PC is increased by 2.
+
+
+    } else if (a === 0xF && nn === 0x07) {
+      this.v[b] = this.dt;
+    } else if (a === 0xF && nn === 0x15) {
+      this.dt = this.v[b];
+    } else if (a === 0xF && nn === 0x15) {
+      // TODO: Fx18 - LD ST, Vx
+      // Set sound timer = Vx.
+
+      // ST is set equal to the value of Vx.
     } else if (a === 0xF && nn === 0x1E) {
       this.I += this.v[b];
+    } else if (a === 0xF && nn === 0x29) {
+      this.I = this.v[b] * 5;
     } else if (a === 0xF && nn === 0x33) {
       let v = this.v[b];
       const ones = v % 10;
@@ -198,53 +269,10 @@ export default class Chip8 {
       // The interpreter generates a random number from 0 to 255, which is then ANDed with the value kk. The results are stored in Vx. See instruction 8xy2 for more information on AND.
 
 
-
-      // Ex9E - SKP Vx
-      // Skip next instruction if key with the value of Vx is pressed.
-
-      // Checks the keyboard, and if the key corresponding to the value of Vx is currently in the down position, PC is increased by 2.
-
-
-      // ExA1 - SKNP Vx
-      // Skip next instruction if key with the value of Vx is not pressed.
-
-      // Checks the keyboard, and if the key corresponding to the value of Vx is currently in the up position, PC is increased by 2.
-
-
-      // Fx07 - LD Vx, DT
-      // Set Vx = delay timer value.
-
-      // The value of DT is placed into Vx.
-
-
       // Fx0A - LD Vx, K
       // Wait for a key press, store the value of the key in Vx.
 
       // All execution stops until a key is pressed, then the value of that key is stored in Vx.
-
-
-      // Fx15 - LD DT, Vx
-      // Set delay timer = Vx.
-
-      // DT is set equal to the value of Vx.
-
-
-      // Fx18 - LD ST, Vx
-      // Set sound timer = Vx.
-
-      // ST is set equal to the value of Vx.
-
-
-      // Fx29 - LD F, Vx
-      // Set I = location of sprite for digit Vx.
-
-      // The value of I is set to the location for the hexadecimal sprite corresponding to the value of Vx. See section 2.4, Display, for more information on the Chip-8 hexadecimal font.
-
-
-      // 0nnn - SYS addr
-      // Jump to a machine code routine at nnn.
-
-      // This instruction is only used on the old computers on which Chip-8 was originally implemented. It is ignored by modern interpreters.
     } else {
       notes.push(`Unimplemented instruction!`);
       debug.fault = true;
