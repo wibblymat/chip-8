@@ -101,6 +101,43 @@ export default class Chip8 {
     } else if (a === 7) {
       this.v[b] = (this.v[b] + nn) & 0xFF;
       notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
+    } else if (a === 8 && n === 0) {
+      this.v[b] = this.v[c];
+      notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
+    } else if (a === 8 && n === 1) {
+      this.v[b] |= this.v[c];
+      notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
+    } else if (a === 8 && n === 2) {
+      this.v[b] &= this.v[c];
+      notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
+    } else if (a === 8 && n === 3) {
+      this.v[b] ^= this.v[c];
+      notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
+    } else if (a === 8 && n === 4) {
+      const result = this.v[b] + this.v[c];
+      this.v[b] = result & 0xFF;
+      this.v[15] = (this.v[b] !== result) ? 1 : 0;
+      notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
+    } else if (a === 8 && n === 5) {
+      const result = this.v[b] - this.v[c];
+      this.v[b] = result & 0xFF;
+      this.v[15] = (this.v[b] !== result) ? 1 : 0;
+      notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
+    } else if (a === 8 && n === 6) {
+      const f = this.v[b] & 0x01;
+      this.v[b] >>= 1;
+      this.v[15] = f;
+      notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
+    } else if (a === 8 && n === 7) {
+      const result = this.v[c] - this.v[b];
+      this.v[b] = result & 0xFF;
+      this.v[15] = (this.v[b] !== result) ? 1 : 0;
+      notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
+    } else if (a === 8 && n === 0xE) {
+      const f = (this.v[b] & 0x80) ? 1 : 0;
+      this.v[b] = (this.v[b] << 1) & 0xFF;
+      this.v[15] = f;
+      notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
     } else if (a === 9) {
       if (this.v[b] !== this.v[c]) {
         this.pc += 2;
@@ -109,6 +146,9 @@ export default class Chip8 {
     } else if (a === 0xA) {
       this.I = nnn;
       notes.push(`  I = ${hex(nnn, 3)}`);
+    } else if (a === 0xB) {
+      this.pc = this.v[0] + nnn;
+      notes.push(`  JMP ${hex(this.v[0], 2)}} + ${hex(nnn)}`);
     } else if (a === 0xD) {
       const x = this.v[b] & 0xFF;
       const initialY = this.v[c] & 0xFF;
