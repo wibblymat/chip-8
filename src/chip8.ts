@@ -69,9 +69,15 @@ export default class Chip8 {
       for (let i = 0; i < this.display.length; i++) {
         this.display[i] = 0;
       }
+    } else if (instruction === 0x00EE) {
+      this.pc = this.stack.pop() ?? 0;
     } else if (a === 1) {
       this.pc = nnn;
       notes.push(`  JMP ${hex(nnn)}`);
+    } else if (a === 2) {
+      this.stack.push(this.pc);
+      this.pc = nnn;
+      notes.push(`  CALL ${hex(nnn)}`);
     } else if (a === 3) {
       if (this.v[b] === nn) {
         this.pc += 2;
@@ -82,7 +88,7 @@ export default class Chip8 {
         this.pc += 2;
         notes.push(`  SKIPPED`);
       }
-    } else if (a === 5) {
+    } else if (a === 5 && n === 0) {
       if (this.v[b] === this.v[c]) {
         this.pc += 2;
         notes.push(`  SKIPPED`);
