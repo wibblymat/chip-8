@@ -73,10 +73,27 @@ export default class Chip8 {
       this.pc = nnn;
     } else if (a === 6) {
       this.v[b] = nn;
-      notes.push(`  V${hex(b, 1)} = ${nn}`);
+      notes.push(`  V${b.toString(16)} = ${nn}`);
     } else if (a === 0xA) {
       this.I = nnn;
-      notes.push(`  I = 0x${hex(nnn, 3)}`);
+      notes.push(`  I = ${hex(nnn, 3)}`);
+    } else if (a === 0xD) {
+      const x = this.v[b] & 0xFF;
+      const initialY = this.v[c] & 0xFF;
+      for (let row = 0; row < n; row++) {
+        const y = initialY + row;
+        if (y > 0x1FF) break;
+        const bits = this.mem[this.I + row];
+        const shift = 8 - (x % 8);
+        const leftBits = (bits >> shift) & 0xFF;
+        const leftX = x % 64;
+        const rightBits = ((bits << 8) >> shift) & 0xFF;
+        const rightX = (x + 1) % 64;
+
+        this.display[(y * 8) + (leftX >> 3)] ^= leftBits;
+        this.display[(y * 8) + (rightX >> 3)] ^= rightBits;
+      }
+      // TODO: Collision detection
     } else {
       notes.push(`Unimplemented instruction!`);
     }
