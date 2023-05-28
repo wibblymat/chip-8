@@ -34,30 +34,38 @@ export default class Chip8 {
   }
 
   tick(): TickInfo {
-    let instruction = (this.mem[this.pc]) << 8 | (this.mem[this.pc + 1]);
+    const instruction = (this.mem[this.pc]) << 8 | (this.mem[this.pc + 1]);
 
     this.counter++;
-    this.pc += 2;
 
     const notes: string[] = [];
-
-    if (instruction === 0x00E0) {
-      // Clear display
-      notes.push('Display not implemented. Clearing display');
-    } else if ((instruction & 0x6000) === 0x6000) {
-      const x = (instruction & 0x0F00) >> 16;
-      const v = (instruction & 0xFF);
-      this.v[x] = v;
-    } else {
-      notes.push(`Unimplemented instruction!`);
-    }
 
     const debug: TickInfo = {
       pc: this.pc,
       instruction,
       counter: this.counter,
       notes,
+    };
+
+    this.pc += 2;
+
+    const a = (instruction & 0xF000) >> 12;
+    const nnn = (instruction & 0x0FFF);
+
+    if (instruction === 0x00E0) {
+      // Clear display
+      notes.push('Display not implemented. Clearing display');
+    } else if (a === 1) {
+      this.pc = nnn;
+    } else if (a === 6) {
+      const x = (instruction & 0x0F00) >> 8;
+      const v = (instruction & 0xFF);
+      this.v[x] = v;
+      notes.push(`  V${x} = ${v}`);
+    } else {
+      notes.push(`Unimplemented instruction!`);
     }
+
     return debug;
   }
 }
