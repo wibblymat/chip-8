@@ -57,6 +57,8 @@ function redraw(pixelBuffer: ImageData, display: Uint8Array) {
 
 let chip8 = new Chip8();
 
+let playing = false;
+
 ui.load.addEventListener('click', async () => {
   const romName = ui.rom.value;
   if (romName) {
@@ -72,10 +74,26 @@ ui.clear.addEventListener('click', async () => {
 });
 
 ui.step.addEventListener('click', () => {
+  playing = false;
   const debug = chip8.tick();
   ui.debug.textContent += `#${debug.counter} ${hex(debug.pc)}: ${hex(debug.instruction)}\n`;
   for (const note of debug.notes) {
     ui.debug.textContent += `  ${note}\n`;
   }
   redraw(pixelBuffer, chip8.screen);
+});
+
+function play() {
+  if (!playing) return;
+
+  requestAnimationFrame(play);
+
+  // TODO: tick correct number of times based on elapsed time
+  chip8.tick();
+  redraw(pixelBuffer, chip8.screen);
+}
+
+ui.play.addEventListener('click', () => {
+  playing = true;
+  play();
 });
