@@ -4,6 +4,7 @@
   "description": "",
   "scripts": {
     "build": "tsc",
+    "watch": "tsc -w",
     "serve": "http-server ."
   },
   "repository": {
