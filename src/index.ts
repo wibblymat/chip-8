@@ -83,17 +83,29 @@ ui.step.addEventListener('click', () => {
   redraw(pixelBuffer, chip8.screen);
 });
 
+let lastFrameTime = 0;
+let tickCount = 0; // Tick counter is preserved across frames so that partial ticks add up
+
 function play() {
   if (!playing) return;
 
   requestAnimationFrame(play);
 
-  // TODO: tick correct number of times based on elapsed time
-  chip8.tick();
+  const currentFrameTime = performance.now();
+
+  const dT = Math.min(currentFrameTime - lastFrameTime, 200) / 1000;
+  tickCount += 500 * dT;
+
+  while (tickCount-- > 0) {
+    chip8.tick();
+  }
+
+  lastFrameTime = currentFrameTime;
   redraw(pixelBuffer, chip8.screen);
 }
 
 ui.play.addEventListener('click', () => {
   playing = true;
+  lastFrameTime = performance.now();
   play();
 });
