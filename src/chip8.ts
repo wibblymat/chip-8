@@ -72,6 +72,21 @@ export default class Chip8 {
     } else if (a === 1) {
       this.pc = nnn;
       notes.push(`  JMP ${hex(nnn)}`);
+    } else if (a === 3) {
+      if (this.v[b] === nn) {
+        this.pc += 2;
+        notes.push(`  SKIPPED`);
+      }
+    } else if (a === 4) {
+      if (this.v[b] !== nn) {
+        this.pc += 2;
+        notes.push(`  SKIPPED`);
+      }
+    } else if (a === 5) {
+      if (this.v[b] === this.v[c]) {
+        this.pc += 2;
+        notes.push(`  SKIPPED`);
+      }
     } else if (a === 6) {
       this.v[b] = nn;
       notes.push(`  V${b.toString(16)} = ${nn}`);
