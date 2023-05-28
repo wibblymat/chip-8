@@ -1,8 +1,5 @@
 import Chip8 from "./chip8";
-
-function hex(value: number) {
-  return `0x${value.toString(16).padStart(4, '0')}`;
-}
+import { hex } from "./util";
 
 function initUI() {
   const rom = document.getElementById('rom') as HTMLSelectElement | null;
@@ -10,12 +7,15 @@ function initUI() {
   const load = document.getElementById('load') as HTMLButtonElement | null;
   const step = document.getElementById('step') as HTMLButtonElement | null;
   const play = document.getElementById('play') as HTMLButtonElement | null;
-  const display = document.getElementById('display') as HTMLDivElement | null;
+  const display = document.getElementById('display') as HTMLCanvasElement | null;
   const debug = document.getElementById('debug') as HTMLTextAreaElement | null;
 
   if (!rom || !reset || !load || !step || !play || !display || !debug) {
     throw new Error(`Missing HTML elements`);
   }
+
+  display.width = 64;
+  display.height = 32;
 
   return {
     rom,
@@ -35,6 +35,24 @@ async function loadROM(path: string) {
 }
 
 const ui = initUI();
+const context = ui.display.getContext('2d');
+if (!context) throw new Error(`Couldn't get canvas context`);
+const pixelBuffer = context.getImageData(0, 0, 64, 32);
+
+function redraw(pixelBuffer: ImageData, display: Uint8Array) {
+  for (let i = 0; i < display.length; i++) {
+    let bits = display[i];
+    for (let b = 7; b >= 0; b--) {
+      pixelBuffer.data[(((i * 8) + b) * 4)] = (bits & 0x01) ? 0xFF : 0;
+      pixelBuffer.data[(((i * 8) + b) * 4) + 1] = (bits & 0x01) ? 0xFF : 0;
+      pixelBuffer.data[(((i * 8) + b) * 4) + 2] = (bits & 0x01) ? 0xFF : 0;
+      pixelBuffer.data[(((i * 8) + b) * 4) + 3] = 0xFF;
+      bits >>= 1;
+    }
+  }
+  context?.putImageData(pixelBuffer, 0, 0);
+}
+
 let chip8 = new Chip8();
 
 ui.load?.addEventListener('click', async () => {
@@ -53,4 +71,5 @@ ui.step?.addEventListener('click', () => {
   for (const note of debug.notes) {
     ui.debug.textContent += `  ${note}\n`;
   }
+  redraw(pixelBuffer, chip8.screen);
 });

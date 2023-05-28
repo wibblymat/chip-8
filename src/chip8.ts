@@ -1,3 +1,5 @@
+import { hex } from "./util";
+
 interface TickInfo {
   pc: number;
   instruction: number;
@@ -16,6 +18,7 @@ export default class Chip8 {
   private I: number;
 
   private mem: Uint8Array;
+  private display: Uint8Array;
 
   constructor(rom?: Uint8Array) {
     this.pc = 0x200;
@@ -25,12 +28,17 @@ export default class Chip8 {
     this.I = 0;
 
     this.mem = new Uint8Array(4096);
+    this.display = new Uint8Array(8 * 32); // 64 * 32 pixels, but you get 8 pixels per byte
 
     if (rom) {
-      for (let i = 0; i < rom.byteLength; i++) {
+      for (let i = 0; i < rom.length; i++) {
         this.mem[0x200 + i] = rom[i];
       }
     }
+  }
+
+  get screen() {
+    return this.display;
   }
 
   tick(): TickInfo {
@@ -50,18 +58,25 @@ export default class Chip8 {
     this.pc += 2;
 
     const a = (instruction & 0xF000) >> 12;
+    const b = (instruction & 0x0F00) >> 8;
+    const c = (instruction & 0x00F0) >> 4;
+    const n = (instruction & 0x000F);
+    const nn = (instruction & 0x00FF);
     const nnn = (instruction & 0x0FFF);
 
     if (instruction === 0x00E0) {
       // Clear display
-      notes.push('Display not implemented. Clearing display');
+      for (let i = 0; i < this.display.length; i++) {
+        this.display[i] = 0;
+      }
     } else if (a === 1) {
       this.pc = nnn;
     } else if (a === 6) {
-      const x = (instruction & 0x0F00) >> 8;
-      const v = (instruction & 0xFF);
-      this.v[x] = v;
-      notes.push(`  V${x} = ${v}`);
+      this.v[b] = nn;
+      notes.push(`  V${hex(b, 1)} = ${nn}`);
+    } else if (a === 0xA) {
+      this.I = nnn;
+      notes.push(`  I = 0x${hex(nnn, 3)}`);
     } else {
       notes.push(`Unimplemented instruction!`);
     }
