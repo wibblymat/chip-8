@@ -1,3 +1,8 @@
+interface TickInfo {
+  pc: number;
+  instruction: number;
+}
+
 export default class Chip8 {
   private pc: number;
   private stack: number[];
@@ -18,7 +23,12 @@ export default class Chip8 {
     this.mem = new Uint8Array(4096);
   }
 
-  tick() {
-
+  tick(): TickInfo {
+    let instruction = 0;
+    const debug: TickInfo = {
+      pc: this.pc,
+      instruction,
+    }
+    return debug;
   }
 }
