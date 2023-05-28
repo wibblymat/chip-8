@@ -121,7 +121,7 @@ export default class Chip8 {
     } else if (a === 8 && n === 5) {
       const result = this.v[b] - this.v[c];
       this.v[b] = result & 0xFF;
-      this.v[15] = (this.v[b] !== result) ? 1 : 0;
+      this.v[15] = (this.v[b] === result) ? 1 : 0;
       notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
     } else if (a === 8 && n === 6) {
       const f = this.v[b] & 0x01;
@@ -131,7 +131,7 @@ export default class Chip8 {
     } else if (a === 8 && n === 7) {
       const result = this.v[c] - this.v[b];
       this.v[b] = result & 0xFF;
-      this.v[15] = (this.v[b] !== result) ? 1 : 0;
+      this.v[15] = (this.v[b] === result) ? 1 : 0;
       notes.push(`  V${b.toString(16)} = ${this.v[b]}`);
     } else if (a === 8 && n === 0xE) {
       const f = (this.v[b] & 0x80) ? 1 : 0;
