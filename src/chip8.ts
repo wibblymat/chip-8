@@ -1,10 +1,11 @@
 import { hex } from "./util";
 
-interface TickInfo {
+export interface TickInfo {
   pc: number;
   instruction: number;
   counter: number;
   notes: string[];
+  fault: boolean;
 }
 
 export default class Chip8 {
@@ -53,6 +54,7 @@ export default class Chip8 {
       instruction,
       counter: this.counter,
       notes,
+      fault: false,
     };
 
     this.pc += 2;
@@ -126,6 +128,7 @@ export default class Chip8 {
       // TODO: Collision detection
     } else {
       notes.push(`Unimplemented instruction!`);
+      debug.fault = true;
     }
 
     return debug;

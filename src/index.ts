@@ -1,4 +1,4 @@
-import Chip8 from "./chip8";
+import Chip8, { TickInfo } from "./chip8";
 import { hex } from "./util";
 
 function initUI() {
@@ -73,13 +73,17 @@ ui.clear.addEventListener('click', async () => {
   ui.debug.textContent = ``;
 });
 
-ui.step.addEventListener('click', () => {
-  playing = false;
-  const debug = chip8.tick();
+function updateDebug(debug: TickInfo) {
   ui.debug.textContent += `#${debug.counter} ${hex(debug.pc)}: ${hex(debug.instruction)}\n`;
   for (const note of debug.notes) {
     ui.debug.textContent += `  ${note}\n`;
   }
+}
+
+ui.step.addEventListener('click', () => {
+  playing = false;
+  const debug = chip8.tick();
+  updateDebug(debug);
   redraw(pixelBuffer, chip8.screen);
 });
 
@@ -97,7 +101,11 @@ function play() {
   tickCount += 500 * dT;
 
   while (tickCount-- > 0) {
-    chip8.tick();
+    const debug = chip8.tick();
+    if (debug.fault) {
+      updateDebug(debug);
+      playing = false;
+    }
   }
 
   lastFrameTime = currentFrameTime;
