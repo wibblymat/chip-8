@@ -7,10 +7,11 @@ function initUI() {
   const load = document.getElementById('load') as HTMLButtonElement | null;
   const step = document.getElementById('step') as HTMLButtonElement | null;
   const play = document.getElementById('play') as HTMLButtonElement | null;
+  const clear = document.getElementById('clear') as HTMLButtonElement | null;
   const display = document.getElementById('display') as HTMLCanvasElement | null;
   const debug = document.getElementById('debug') as HTMLTextAreaElement | null;
 
-  if (!rom || !reset || !load || !step || !play || !display || !debug) {
+  if (!rom || !reset || !load || !step || !play || !clear || !display || !debug) {
     throw new Error(`Missing HTML elements`);
   }
 
@@ -23,6 +24,7 @@ function initUI() {
     load,
     step,
     play,
+    clear,
     display,
     debug,
   };
@@ -55,7 +57,7 @@ function redraw(pixelBuffer: ImageData, display: Uint8Array) {
 
 let chip8 = new Chip8();
 
-ui.load?.addEventListener('click', async () => {
+ui.load.addEventListener('click', async () => {
   const romName = ui.rom.value;
   if (romName) {
     ui.debug.textContent += `Loading ${romName}... `;
@@ -65,7 +67,11 @@ ui.load?.addEventListener('click', async () => {
   }
 });
 
-ui.step?.addEventListener('click', () => {
+ui.clear.addEventListener('click', async () => {
+  ui.debug.textContent = ``;
+});
+
+ui.step.addEventListener('click', () => {
   const debug = chip8.tick();
   ui.debug.textContent += `#${debug.counter} ${hex(debug.pc)}: ${hex(debug.instruction)}\n`;
   for (const note of debug.notes) {
